@@ -1,0 +1,241 @@
+{
+  "name": "Lead intake scoring (sample)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "id": "webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (Run Once for All Items): score inbound leads 0-100 and assign a tier.\nconst rows = $input.all().map((i) => i.json.body ?? i.json);\nconst FREE = /@(gmail|yahoo|hotmail|outlook)\\./i;\nconst out = rows.map((lead) => {\n  let score = 0;\n  const reasons = [];\n  const email = String(lead.email || '');\n  if (email && !FREE.test(email)) { score += 25; reasons.push('business email'); }\n  const budget = Number(lead.budget_usd || 0);\n  if (budget >= 1000) { score += 35; reasons.push('budget >= 1000'); }\n  else if (budget >= 300) { score += 20; reasons.push('budget >= 300'); }\n  if (/whatsapp|chatbot|automation|dashboard|report/i.test(String(lead.message || ''))) { score += 20; reasons.push('relevant service'); }\n  if (lead.phone) { score += 10; reasons.push('phone given'); }\n  if (String(lead.message || '').length >= 80) { score += 10; reasons.push('detailed message'); }\n  score = Math.min(100, score);\n  const tier = score >= 70 ? 'hot' : score >= 40 ? 'warm' : 'cold';\n  return { json: { name: lead.name || 'unknown', email, score, tier, reasons } };\n});\nreturn out;\n"
+      },
+      "name": "Score lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        200
+      ],
+      "id": "score-lead"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "hot",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "hot",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renamedOutput": true
+            },
+            {
+              "outputKey": "warm",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "warm",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renamedOutput": true
+            },
+            {
+              "outputKey": "cold",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cold",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "cold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renamedOutput": true
+            }
+          ]
+        }
+      },
+      "name": "Route by tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        600,
+        200
+      ],
+      "id": "route-by-tier"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "hot",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ 'HOT lead, call today: ' + $json.name + ' (score ' + $json.score + ')' }}"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "name": "Format hot",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        0
+      ],
+      "id": "format-hot"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "warm",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ 'Warm lead, reply within 24h: ' + $json.name + ' (score ' + $json.score + ')' }}"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "name": "Format warm",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        200
+      ],
+      "id": "format-warm"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cold",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ 'Cold lead, send template: ' + $json.name + ' (score ' + $json.score + ')' }}"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "name": "Format cold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        400
+      ],
+      "id": "format-cold"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Score lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score lead": {
+      "main": [
+        [
+          {
+            "node": "Route by tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by tier": {
+      "main": [
+        [
+          {
+            "node": "Format hot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format warm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format cold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "note": "Generated by build.js. Sample data only."
+  }
+}

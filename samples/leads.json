@@ -1,0 +1,5 @@
+[
+  { "name": "Sample Lead 1 (synthetic)", "email": "ops@examplecorp.test", "budget_usd": 1500, "phone": "+0000000001", "message": "We want a WhatsApp chatbot for our clinic group and a weekly report dashboard for our owners.", "expected_tier": "hot" },
+  { "name": "Sample Lead 2 (synthetic)", "email": "someone@gmail.com", "budget_usd": 400, "message": "Need an automation for invoices", "expected_tier": "warm" },
+  { "name": "Sample Lead 3 (synthetic)", "email": "x@gmail.com", "budget_usd": 0, "message": "hi", "expected_tier": "cold" }
+]

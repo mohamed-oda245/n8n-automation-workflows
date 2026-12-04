@@ -1,0 +1,3 @@
+{ "name": "n8n-automation-workflows", "version": "1.0.0", "license": "MIT", "private": false,
+  "description": "Three importable n8n workflows (lead scoring, bilingual appointment reminders, daily ad digest) with tested logic. Sample data only.",
+  "scripts": { "build": "node build.js", "test": "node build.js && node tests/run.js" } }
