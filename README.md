@@ -1,6 +1,17 @@
-# n8n Automation Workflows
+# Small-Business Automation Pack
 
-Three ready-to-import n8n workflows for the automation a small business actually asks for: scoring inbound leads, sending Arabic or English appointment reminders, and a daily ad-spend digest. Import the JSON, swap the sample data node for your own source, and activate.
+Three automations a small business asks for in its first month, each one a file you import into n8n and switch on.
+
+1. **Lead Intake Scoring** — a webhook takes an enquiry and scores it 0-100 on business email, stated budget, relevant request, phone and detail, then routes hot, warm or cold with a summary line for each.
+2. **Appointment Reminders** — builds tomorrow's reminder in Arabic or English per appointment, one message per patient.
+3. **Daily Ad Digest** — sums spend, CPA and ROAS per channel from the day's rows and writes one digest message.
+4. **Nothing Embedded** — no credentials in any workflow file and no external call, so importing one cannot send anything by itself.
+
+## What the tests show
+
+- **11 checks** with `npm test`: unique node names, valid connections, a trigger present, no credential in the JSON, the scoring tiers, the score cap, and the reminder language selection.
+- The build regenerates `workflows/` from `src/`, and CI fails if the committed JSON no longer matches it.
+- **The limit:** sample data only. No real client, patient or ad account.
 
 > **Sample data only.** Every lead, patient and ad row in this repo is synthetic. No real clients or accounts. The workflows have no credentials and call no external services, so they cannot send anything on their own.
 
