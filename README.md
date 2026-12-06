@@ -2,10 +2,10 @@
 
 Three automations a small business asks for in its first month, each one a file you import into n8n and switch on.
 
-1. **Lead Intake Scoring** — a webhook takes an enquiry and scores it 0-100 on business email, stated budget, relevant request, phone and detail, then routes hot, warm or cold with a summary line for each.
-2. **Appointment Reminders** — builds tomorrow's reminder in Arabic or English per appointment, one message per patient.
-3. **Daily Ad Digest** — sums spend, CPA and ROAS per channel from the day's rows and writes one digest message.
-4. **Nothing Embedded** — no credentials in any workflow file and no external call, so importing one cannot send anything by itself.
+1. **Lead Intake Scoring** → a webhook takes an enquiry and scores it 0-100 on business email, stated budget, relevant request, phone and detail, then routes hot, warm or cold with a summary line for each.
+2. **Appointment Reminders** → builds tomorrow's reminder in Arabic or English per appointment, one message per patient.
+3. **Daily Ad Digest** → sums spend, CPA and ROAS per channel from the day's rows and writes one digest message.
+4. **Nothing Embedded** → no credentials in any workflow file and no external call, so importing one cannot send anything by itself.
 
 ## What the tests show
 
