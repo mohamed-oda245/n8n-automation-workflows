@@ -1,6 +1,6 @@
 # n8n Automation Workflows
 
-Three small n8n workflows for the kind of automation a small business asks for: scoring inbound leads, sending bilingual (Arabic/English) appointment reminders, and a daily ad-spend digest. Import the JSON, swap the sample data node for your own source, and activate.
+Three ready-to-import n8n workflows for the automation a small business actually asks for: scoring inbound leads, sending Arabic or English appointment reminders, and a daily ad-spend digest. Import the JSON, swap the sample data node for your own source, and activate.
 
 > **Sample data only.** Every lead, patient and ad row in this repo is synthetic. No real clients or accounts. The workflows have no credentials and call no external services, so they cannot send anything on their own.
 
